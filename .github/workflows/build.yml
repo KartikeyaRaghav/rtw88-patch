@@ -22,15 +22,16 @@ jobs:
           echo "Building from: $COMMIT"
           git checkout $COMMIT
           git submodule update --init --recursive
-          # Force exact localversion to match Bliss
           echo "-gloria-xanmod1" > localversion
           if [ -f build.config.x86_64 ]; then
             cp build.config.x86_64 .config
           else
             make x86_64_defconfig
           fi
-          sed -i 's/CONFIG_MODVERSIONS=y/# CONFIG_MODVERSIONS is not set/' .config
+          grep -q "CONFIG_MODULES=y" .config || echo "CONFIG_MODULES=y" >> .config
+          grep -q "CONFIG_MODULE_UNLOAD=y" .config || echo "CONFIG_MODULE_UNLOAD=y" >> .config
           make olddefconfig
+          grep "CONFIG_MODULES=" .config
           make modules_prepare -j$(nproc)
       - run: |
           git clone --depth 1 https://github.com/lwfinger/rtw88.git
