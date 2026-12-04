@@ -12,10 +12,8 @@ jobs:
           git clone -b gloria \
             https://github.com/hmtheboy154/Darkmatter-kernel.git ksrc
           cd ksrc
-          # Find commit with PATCHLEVEL 112
           COMMIT=$(git log --oneline -S "112" -- Makefile | head -1 | awk '{print $1}')
           if [ -z "$COMMIT" ]; then
-            # Try alternate format
             COMMIT=$(git log --oneline --all --grep="6.1.112" | head -1 | awk '{print $1}')
           fi
           echo "Found commit: $COMMIT"
@@ -28,6 +26,7 @@ jobs:
           cd rtw88
           sed -i '/#define FIELD_PREP_CONST/d' *.c *.h
           sed -i 's/FIELD_PREP_CONST(/FIELD_PREP(/g' *.c *.h
+          sed -i 's/ieee80211_purge_tx_queue([^;]*);//g' *.c
           sed -i '/ieee80211_rx_napi/i\
             status->boottime_ns = ktime_get_boottime_ns();' mac80211.c
           make KSRC=../ksrc
