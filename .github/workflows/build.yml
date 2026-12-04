@@ -7,7 +7,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: |
           sudo apt update
-          sudo apt install -y build-essential flex bison
+          sudo apt install -y build-essential flex bison libelf-dev libssl-dev
       - run: |
           git clone --depth 1 --recurse-submodules -b gloria \
             https://github.com/hmtheboy154/darkmatter-kernel.git ksrc
