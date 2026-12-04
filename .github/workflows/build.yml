@@ -17,7 +17,8 @@ jobs:
       - run: |
           git clone --depth 1 https://github.com/lwfinger/rtw88.git
           cd rtw88
-          sed -i 's/FIELD_PREP_CONST/FIELD_PREP/g' *.c *.h
+          sed -i '/#define FIELD_PREP_CONST/d' *.c *.h
+          sed -i 's/FIELD_PREP_CONST(/FIELD_PREP(/g' *.c *.h
           sed -i '/ieee80211_rx_napi/i\
             status->boottime_ns = ktime_get_boottime_ns();' mac80211.c
           make KSRC=../ksrc
