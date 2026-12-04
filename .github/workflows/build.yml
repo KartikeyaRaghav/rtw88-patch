@@ -12,10 +12,15 @@ jobs:
           git clone -b gloria \
             https://github.com/hmtheboy154/Darkmatter-kernel.git ksrc
           cd ksrc
-          # Find the commit where Makefile says PATCHLEVEL 112
-          COMMIT=$(git log --oneline -S "PATCHLEVEL := 112" -- Makefile | head -1 | awk '{print $1}')
+          # Find commit with PATCHLEVEL 112
+          COMMIT=$(git log --oneline -S "112" -- Makefile | head -1 | awk '{print $1}')
+          if [ -z "$COMMIT" ]; then
+            # Try alternate format
+            COMMIT=$(git log --oneline --all --grep="6.1.112" | head -1 | awk '{print $1}')
+          fi
           echo "Found commit: $COMMIT"
           git checkout $COMMIT
+          git submodule update --init --recursive
           make x86_64_defconfig
           make modules_prepare -j$(nproc)
       - run: |
