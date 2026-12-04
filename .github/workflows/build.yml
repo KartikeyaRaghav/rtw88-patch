@@ -12,7 +12,6 @@ jobs:
           git clone -b gloria \
             https://github.com/hmtheboy154/Darkmatter-kernel.git ksrc
           cd ksrc
-          # Find most recent commit where Makefile has SUBLEVEL = 112
           COMMIT=""
           for c in $(git log --format="%h" -- Makefile | head -100); do
             if git show $c:Makefile 2>/dev/null | grep -q "SUBLEVEL = 112"; then
@@ -23,6 +22,8 @@ jobs:
           echo "Building from: $COMMIT"
           git checkout $COMMIT
           git submodule update --init --recursive
+          # Force exact localversion to match Bliss
+          echo "-gloria-xanmod1" > localversion
           if [ -f build.config.x86_64 ]; then
             cp build.config.x86_64 .config
           else
