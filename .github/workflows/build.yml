@@ -9,7 +9,7 @@ jobs:
           sudo apt update
           sudo apt install -y build-essential flex bison
       - run: |
-          git clone --depth 1 -b gloria \
+          git clone --depth 1 --recurse-submodules -b gloria \
             https://github.com/hmtheboy154/darkmatter-kernel.git ksrc
           cd ksrc
           make x86_64_defconfig
