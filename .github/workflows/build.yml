@@ -12,14 +12,22 @@ jobs:
           git clone -b gloria \
             https://github.com/hmtheboy154/Darkmatter-kernel.git ksrc
           cd ksrc
-          COMMIT=$(git log --oneline -S "112" -- Makefile | head -1 | awk '{print $1}')
-          if [ -z "$COMMIT" ]; then
-            COMMIT=$(git log --oneline --all --grep="6.1.112" | head -1 | awk '{print $1}')
-          fi
-          echo "Found commit: $COMMIT"
+          # Find commit that bumped SUBLEVEL to 113, use its parent (= last 112)
+          BUMP=$(git log --oneline -S "SUBLEVEL = 113" -- Makefile | head -1 | awk '{print $1}')
+          echo "Bump to 113: $BUMP"
+          COMMIT=$(git rev-parse $BUMP^)
+          echo "Building from: $COMMIT"
           git checkout $COMMIT
           git submodule update --init --recursive
-          make x86_64_defconfig
+          # Use Bliss's actual x86_64 config
+          if [ -f build.config.x86_64 ]; then
+            cp build.config.x86_64 .config
+          else
+            make x86_64_defconfig
+          fi
+          # Ensure MODVERSIONS is on
+          grep -q "CONFIG_MODVERSIONS=y" .config || echo "CONFIG_MODVERSIONS=y" >> .config
+          make oldconfig
           make modules_prepare -j$(nproc)
       - run: |
           git clone --depth 1 https://github.com/lwfinger/rtw88.git
