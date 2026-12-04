@@ -12,6 +12,7 @@ jobs:
           git clone --depth 1 -b gloria \
             https://github.com/hmtheboy154/darkmatter-kernel.git ksrc
           cd ksrc
+          make x86_64_defconfig
           make modules_prepare -j$(nproc)
       - run: |
           git clone --depth 1 https://github.com/lwfinger/rtw88.git
