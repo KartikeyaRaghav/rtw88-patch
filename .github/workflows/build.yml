@@ -7,15 +7,17 @@ jobs:
       - uses: actions/checkout@v4
       - run: |
           sudo apt update
-          sudo apt install -y build-essential flex bison libssl-dev
+          sudo apt install -y build-essential flex bison
       - run: |
-          git clone --depth 1 https://github.com/BlissRoms-x86/kernel_common.git ksrc
-          cd ksrc && git checkout android15-6.6
+          git clone --depth 1 -b gloria \
+            https://github.com/hmtheboy154/darkmatter-kernel.git ksrc
+          cd ksrc
           make modules_prepare -j$(nproc)
       - run: |
           git clone --depth 1 https://github.com/lwfinger/rtw88.git
           cd rtw88
-          sed -i 's/ieee80211_rx_napi/ status->boottime_ns = ktime_get_boottime_ns();\n  &/' mac80211.c
+          sed -i '/ieee80211_rx_napi/i\
+            status->boottime_ns = ktime_get_boottime_ns();' mac80211.c
           make KSRC=../ksrc
       - uses: actions/upload-artifact@v4
         with:
