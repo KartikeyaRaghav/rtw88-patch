@@ -9,9 +9,13 @@ jobs:
           sudo apt update
           sudo apt install -y build-essential flex bison libelf-dev libssl-dev
       - run: |
-          git clone --depth 1 --recurse-submodules -b gloria \
-            https://github.com/hmtheboy154/darkmatter-kernel.git ksrc
+          git clone -b gloria \
+            https://github.com/hmtheboy154/Darkmatter-kernel.git ksrc
           cd ksrc
+          # Find the commit where Makefile says PATCHLEVEL 112
+          COMMIT=$(git log --oneline -S "PATCHLEVEL := 112" -- Makefile | head -1 | awk '{print $1}')
+          echo "Found commit: $COMMIT"
+          git checkout $COMMIT
           make x86_64_defconfig
           make modules_prepare -j$(nproc)
       - run: |
