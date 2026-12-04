@@ -12,9 +12,14 @@ jobs:
           git clone -b gloria \
             https://github.com/hmtheboy154/Darkmatter-kernel.git ksrc
           cd ksrc
-          BUMP=$(git log --oneline -S "SUBLEVEL = 113" -- Makefile | head -1 | awk '{print $1}')
-          echo "Bump to 113: $BUMP"
-          COMMIT=$(git rev-parse $BUMP^)
+          # Find most recent commit where Makefile has SUBLEVEL = 112
+          COMMIT=""
+          for c in $(git log --format="%h" -- Makefile | head -100); do
+            if git show $c:Makefile 2>/dev/null | grep -q "SUBLEVEL = 112"; then
+              COMMIT=$c
+              break
+            fi
+          done
           echo "Building from: $COMMIT"
           git checkout $COMMIT
           git submodule update --init --recursive
